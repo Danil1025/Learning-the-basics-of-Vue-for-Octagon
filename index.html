@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Список дел</title>
+    <link rel="stylesheet" href="main.css">
+</head>
+
+<body>
+    <div id="todolist">
+        <div class="header">
+            <h1>{{ header || 'Welcome' }}</h1>
+            <button @click="doEdit(editing)" class="btn btn-primary">{{editing ? 'Скрыть' : 'Добавить'}}</button>
+        </div>
+
+        <form v-if="editing" @submit.prevent="saveItem" class="add-item-form">
+            <input type="text" v-model="newItem" placeholder="Добавить новое дело">
+            <p class="counter">{{characterCount}}/200</p>
+            <label>
+                <input type="checkbox" v-model="newItemHighPriority">
+                Важно
+            </label>
+            <button :disabled="newItem.length === 0 || newItem.length >= 200" class="btn btn-primary">
+                Добавить
+            </button>
+        </form>
+        <p v-if="items.length === 0">Дел пока что нет</p>
+        <p v-if="saveError">{{saveError}}</p>
+        <ul>
+            <li @click="toggleMaked(item)" v-for="item in reverseItems" :key="item.id"
+                :class="[item.maked ? 'strikeout' : '', item.highPriority ? 'priority' : '']">{{item.id}}.
+                {{item.label}}</li>
+        </ul>
+    </div>
+    <script src="https://unpkg.com/vue@3"></script>
+    <script>
+        const myToDoList = Vue.createApp({
+            data() {
+                return {
+                    header: 'Список дел',
+                    newItem: '',
+                    newItemHighPriority: false,
+                    items: [
+                        { id: 1, label: 'Сходить в магазин', highPriority: true, maked: false },
+                        { id: 2, label: 'Встретиться с друзьями', highPriority: true, maked: false },
+                        { id: 3, label: 'Почитать книгу', highPriority: false, maked: true },
+                    ],
+                    saveError: '',
+                    editing: false,
+                }
+            },
+            computed: {
+                characterCount() {
+                    return this.newItem.length
+                },
+                reverseItems() {
+                    return [...this.items].reverse()
+                }
+            },
+            methods: {
+                saveItem() {
+                    if (this.newItem === '') {
+                        this.saveError = 'Поле не должно быть пустым!'
+                    } else {
+                        this.items.push({ id: this.items.length + 1, label: this.newItem, highPriority: this.newItemHighPriority });
+                        this.newItem = ''
+                        this.newItemHighPriority = false
+                        this.saveError = ''
+
+                    }
+                },
+                doEdit(editing) {
+                    this.editing = !editing
+                    this.newItem = ''
+                    this.newItemHighPriority = false
+                },
+                toggleMaked(item) {
+                    item.maked = !item.maked
+                }
+
+            }
+        }).mount('#todolist')
+    </script>
+</body>
+
+</html>
